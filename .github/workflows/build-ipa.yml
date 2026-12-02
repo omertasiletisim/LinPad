@@ -41,6 +41,14 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Use the newest Xcode on the runner (the app needs the iOS 26 SDK)
+        run: |
+          ls -d /Applications/Xcode*.app || true
+          X=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -n1)
+          [ -n "$X" ] || { echo "no Xcode 26 or newer on this runner"; exit 1; }
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+
       - name: Install build tools
         run: |
           brew install llvm lld meson ninja libarchive coreutils pkg-config
